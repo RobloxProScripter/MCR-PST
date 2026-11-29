@@ -16,6 +16,11 @@ jobs:
         run: cd src && python3 ../mcr/apply.py
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
+      - name: Instalar protoc e protobuf (python)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y protobuf-compiler
+          pip3 install "protobuf==3.20.3"
       - name: Instalar NDK e CMake
         run: |
           SDKM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | head -1)
