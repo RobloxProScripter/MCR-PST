@@ -1,0 +1,26 @@
+name: Build MCR PST
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: mcr }
+      - uses: actions/checkout@v4
+        with:
+          repository: SalamiTheMan/chiaki-ng-android-extended
+          ref: v1.9.9.1
+          submodules: recursive
+          path: src
+      - name: Aplicar patch MCR PST
+        run: cd src && python3 ../mcr/apply.py
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "ndk;26.1.10909125" "cmake;3.22.1" "platforms;android-34" "build-tools;34.0.0"
+      - run: cd src/android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MCR-PST-debug-apk
+          path: src/android/app/build/outputs/apk/debug/*.apk
+          
